@@ -4,6 +4,8 @@
 
 ![Dialed demo](assets/demo.gif)
 
+<sub>Illustration. Real forms use your Claude app's own styling.</sub>
+
 Claude asks its questions as sliders, cards and tap-to-rank lists instead of a wall of text. Inspired by Google's [A2UI](https://a2ui.org).
 
 ## Install

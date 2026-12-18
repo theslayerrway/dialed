@@ -18,12 +18,14 @@ Turn the clarifying questions you'd otherwise type out into one round of clickab
 Good UI can't rescue bad questions.
 
 - **Ask only what changes the work.** If the conversation, memory or an attached file already answers it, don't ask. For preferences (tone, length, format) a sensible default is fine: state it in the output.
-- **Never default facts only the user knows**: names, numbers, metrics, prices, dates, links. Ask for them, or use clearly marked placeholders like `[raise amount]`.
+- **Never default facts only the user knows**: names, numbers, metrics, prices, dates, links. Ask for them, or use clearly marked placeholders like `[raise amount]`. Math on numbers the user gave is fine; show it as derived.
+- **Cover what the user named.** Every need in their request whose details change the answer ("light video editing") gets a question before any topic they didn't raise. This decides what makes the cut, not the order.
+- **Bring what you know that they may not have weighed.** If the work lands on dates, check them (a holiday, a weekend) and ask about availability.
 - **Most decisive question first.** Its answer often makes the others unnecessary.
 - **Up to 4 questions per round, at most 3 rounds. Fewer is better.** If more than 4 matter, ask the 4 that unblock the most. Exception: if the user names the things they want to be asked about, ask about all of them (one widget form, or back-to-back native calls of up to 4).
 - **2–4 options per choice**, labels of 1–5 words, mutually exclusive unless it's genuinely multi-select. Searchable pickers for long lists are the exception.
 - **Recommended option first**, marked "(Recommended)", only when you have a real reason.
-- **Don't write your own "Other" or "Skip" options.** The user can always type or leave a question blank. A Skip or Other that the host UI adds on its own is fine.
+- **Don't write your own "Other" or "Skip" options.** The user can always type or leave a question blank. A Skip or Other that the host UI adds on its own is fine. "No preference" is different: it's a real answer, so preference picks (OS, style, brand) get one.
 - **Each question stands alone.** The user may see only the form, so name the subject inside the question ("How confident are you the CLI is production-ready?", not "Confidence?").
 - **Never collect passwords, card numbers, government IDs or other secrets** in a form. Ask the user to handle those themselves.
 
@@ -35,9 +37,9 @@ For each question, ask: what shape is the answer? Then use the control built for
 |---|---|---|
 | A degree on a scale | "How confident are you this ships in Q1?" | 0–100 slider, words at both ends ("Guessing" ↔ "Certain") |
 | A tradeoff between two poles | "Speed or polish?" | One slider between the poles, not two options |
-| An amount | "Budget per person?" | Slider with units and sensible steps ($50) |
+| An amount | "Budget per person?" | 3–4 ranges the user would recognize ("Under $1,000", "$1,000–1,800"…); a slider only when the exact number matters |
 | Splitting a whole | "How does your week split across sales, build, content?" | Linked sliders that always total 100%, live total shown |
-| An order | "Rank these 5 features" | Tap-to-rank list (numbers appear in tap order) |
+| An order | "Rank these 5 features" | Tap-to-rank list (numbers appear in tap order); ask for the top 3 unless the full order matters |
 | Two dimensions at once | "Where does this idea sit on effort vs impact?" | Clickable 2×2 grid |
 | One of several rich options | "Which positioning angle?" | Cards, each with an icon and a one-line subtitle |
 | An output format or layout | "Doc, deck or one-pager?" | Preview tiles, each a tiny sketch of the format |
@@ -47,30 +49,32 @@ For each question, ask: what shape is the answer? Then use the control built for
 | Yes / no | "Include pricing?" | Toggle or two pills |
 | Truly open | "Anything I must mention?" | Short optional text box |
 
-Pick each control from the answer's real shape, never for variety. If two answers are scales, they get sliders, not chips; if they're short picks, chips are correct.
+Pick each control from the answer's real shape, never for variety. If two answers are scales, they get sliders, not chips; if they're short picks, chips are correct. When real-world answers are a few known values, offer those values (13", 14", 16" beats a 0–100 "portability" slider): sliders are for answers the user thinks of as a number or a degree.
+
+Count taps: a form shouldn't cost more taps than the native card would for the same answers.
 
 Sliders:
 - Label both ends in words. Show a live value where the renderer allows scripts.
-- **A slider the user never moved is blank**, not an answer. Track which sliders were touched and report untouched ones as "(not set)", so you use your default instead of treating the starting position as a choice. A no-script shell can't tell whether a slider moved, so there, give a skippable slider a "No preference" pill next to it.
+- **A slider the user never moved is blank**, not an answer. Show it visibly unset (muted handle, "Drag to set"), not parked at a value. Track which sliders were touched and report untouched ones as "(not set)", so you use your default instead of treating the starting position as a choice. A no-script shell can't tell whether a slider moved, so there, give a skippable slider a "No preference" pill next to it.
 - Show whole numbers (72, not 72.4) and money to the step size.
 
 ## 3. Pick the renderer
 
 Use only tools actually present in the session (loaded or deferred).
 
-**Rich round** (any question needs a slider, ranking, split, 2×2, cards, tiles, dates or a file drop): use an inline HTML widget tool such as `show_widget`, if there is one.
+**Rich round** (a question genuinely needs what the native card can't do: a split, ranking, 2×2, a true 0–100 degree like confidence, preview tiles, dates or a file drop): use an inline HTML widget tool such as `show_widget`, if there is one. Otherwise the native card wins: it always renders and costs fewer taps. Don't build a widget just to show off one control.
 
 - Load the widget tool's guidance first. If it offers an `elicitation` module, use that shell for pills, cards, tiles, plain sliders, dates and file uploads: it wires selection and submit with no script.
 - Hand-build the form only when the round needs ranking, a 100% split or a 2×2, which need scripts the shell doesn't allow. A hand-built form has one Submit button that calls the host's send-to-chat function (e.g. `sendPrompt(...)`) with one line: `Answers — Confidence: 72/100; Split: build 50%, sales 30%, content 20%; Rank: B > D > A; Tone: (not set)`.
-- Long text and files (a résumé, a job posting): use the shell's upload or paste box if it has one. A hand-built form can't carry them well, so ask the user to attach or paste them in chat.
+- Long text and files (a résumé, a job posting): use the shell's upload or paste box if it has one. A hand-built form can't carry them well, so ask the user to attach or paste them in chat. The paste and the form answers may then arrive as separate messages: wait until you have both, or until the user says go, then use defaults for anything still missing and say which.
 - Every form:
   - Validates on submit, with the message next to the problem, and only for real errors (a split that doesn't total 100%). Questions are never required: blank means "your call".
-  - Uses the host's CSS variables, so it works in light and dark mode.
+  - Uses the host's CSS variables, so it works in light and dark mode. Text on an accent fill uses the host's on-accent color if it has one.
   - Stays usable at phone width (cards and tiles wrap).
   - Gives every control a visible label.
   - Uses no storage and no outside network calls.
 
-**Simple round** (only choices and short text), or no widget tool: use the native question tool, such as `AskUserQuestion` or the app's tappable-choice tool. Read its schema and pass only the fields it declares; versions differ. Typical fields: `header` (12 characters max), `question`, `options` (each a `label`, often with a one-line `description`) and `multiSelect`. Some versions add `kind: "text"` or `kind: "number"` with `min`/`max`/`step`/`unit`; where `kind: "number"` exists, it's the native stand-in for a slider. Where it doesn't:
+**Simple round** (choices, ranges and short text), or no widget tool: use the native question tool, such as `AskUserQuestion` or the app's tappable-choice tool. Read its schema and pass only the fields it declares; versions differ. Typical fields: `header` (12 characters max), `question`, `options` (each a `label`, often with a one-line `description`) and `multiSelect`. Some versions add `kind: "text"` or `kind: "number"` with `min`/`max`/`step`/`unit`; where `kind: "number"` exists, it's the native stand-in for a slider. Where it doesn't:
 - Turn a scale or amount into 3–4 ordered ranges ("Under $800", "$800–1,500", "$1,500+").
 - Turn a ranking into "Which matters most?"; the rest can come later.
 - Put a truly open question in your lead-in line so the user can type the answer.
