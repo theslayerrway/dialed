@@ -2,6 +2,8 @@
 
 **Stop typing. Get dialed in.**
 
+![Dialed demo](assets/demo.gif)
+
 Claude asks its questions as sliders, cards and tap-to-rank lists instead of a wall of text. Inspired by Google's [A2UI](https://a2ui.org).
 
 ## Install
