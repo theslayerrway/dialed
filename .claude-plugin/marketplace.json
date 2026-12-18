@@ -1,6 +1,10 @@
 {
   "name": "dialed",
-  "owner": { "name": "theslayerrway", "url": "https://github.com/theslayerrway" },
+  "description": "Dialed: Claude asks its clarifying questions as clickable UI instead of a wall of text.",
+  "owner": {
+    "name": "theslayerrway",
+    "url": "https://github.com/theslayerrway"
+  },
   "plugins": [
     {
       "name": "dialed",
