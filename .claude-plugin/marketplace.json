@@ -10,7 +10,7 @@
       "name": "dialed",
       "source": "./plugins/dialed",
       "description": "Claude asks its clarifying questions as clickable UI (sliders, ranking, cards, preview tiles) instead of a wall of text.",
-      "version": "1.1.0"
+      "version": "1.1.1"
     }
   ]
 }
