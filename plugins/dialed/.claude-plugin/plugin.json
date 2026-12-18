@@ -1,0 +1,9 @@
+{
+  "name": "dialed",
+  "version": "1.0.0",
+  "description": "Claude asks its clarifying questions as clickable UI (sliders, ranking, cards, preview tiles) instead of a wall of text. A2UI-inspired; also writes A2UI v1.0 JSON.",
+  "author": { "name": "theslayerrway", "url": "https://github.com/theslayerrway" },
+  "repository": "https://github.com/theslayerrway/dialed",
+  "license": "MIT",
+  "keywords": ["a2ui", "questions", "forms", "sliders", "elicitation", "ui", "clarifying-questions"]
+}
