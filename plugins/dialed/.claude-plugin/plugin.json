@@ -18,5 +18,9 @@
     "ui",
     "clarifying-questions"
   ],
-  "homepage": "https://github.com/theslayerrway/dialed"
+  "homepage": "https://github.com/theslayerrway/dialed",
+  "documentationUrl": "https://github.com/theslayerrway/dialed#readme",
+  "supportUrl": "https://github.com/theslayerrway/dialed/issues",
+  "privacyPolicyUrl": "https://github.com/theslayerrway/dialed/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/theslayerrway/dialed/blob/main/LICENSE"
 }
