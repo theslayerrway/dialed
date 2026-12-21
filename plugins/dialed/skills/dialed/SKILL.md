@@ -5,7 +5,7 @@ description: Ask clarifying questions as clickable UI (sliders, ranking, cards) 
 
 # Dialed: ask with interface, not paragraphs
 
-Turn the clarifying questions you'd otherwise type out into one round of clickable UI, so the user taps instead of writing and the answers come back structured. The idea comes from Google's A2UI (Agent-to-User Interface) spec. Claude's apps don't render raw A2UI JSON, so use the question UI the session actually has. Write raw A2UI JSON only in the mode at the end of this file.
+Turn the clarifying questions you'd otherwise type out into one round of clickable UI, so the user taps instead of writing and the answers come back structured. The idea comes from Google's A2UI (Agent-to-User Interface) spec. Claude's apps don't render raw A2UI JSON, so use the question UI the session actually has. Write raw A2UI JSON only when asked for it (last section).
 
 ## 0. Before anything
 
@@ -23,7 +23,7 @@ Good UI can't rescue bad questions.
 - **Bring what you know that they may not have weighed.** If the work lands on dates, check them (a holiday, a weekend) and ask about availability.
 - **Most decisive question first.** Its answer often makes the others unnecessary.
 - **Up to 4 questions per round, at most 3 rounds. Fewer is better.** If more than 4 matter, ask the 4 that unblock the most. Exception: if the user names the things they want to be asked about, ask about all of them (one widget form, or back-to-back native calls of up to 4).
-- **2–4 options per choice**, labels of 1–5 words, mutually exclusive unless it's genuinely multi-select. Searchable pickers for long lists are the exception.
+- **2–4 options per choice** (up to 5 in the form, up to 6 to rank), labels of 1–5 words, mutually exclusive unless it's genuinely multi-select. Searchable pickers for long lists are the exception.
 - **Recommended option first**, marked "(Recommended)", only when you have a real reason.
 - **Don't write your own "Other" or "Skip" options.** The user can always type or leave a question blank. A Skip or Other that the host UI adds on its own is fine. "No preference" is different: it's a real answer, so preference picks (OS, style, brand) get one.
 - **Each question stands alone.** The user may see only the form, so name the subject inside the question ("How confident are you the CLI is production-ready?", not "Confidence?").
@@ -38,7 +38,7 @@ For each question, ask: what shape is the answer? Then use the control built for
 | A degree on a scale | "How confident are you this ships in Q1?" | 0–100 slider, words at both ends ("Guessing" ↔ "Certain") |
 | A tradeoff between two poles | "Speed or polish?" | One slider between the poles, not two options |
 | An amount | "Budget per person?" | 3–4 ranges the user would recognize ("Under $1,000", "$1,000–1,800"…); a slider only when the exact number matters |
-| Splitting a whole | "How does your week split across sales, build, content?" | Linked sliders that always total 100%, live total shown |
+| Splitting a whole | "How does your week split across sales, build, content?" | One bar with draggable lines, so it always adds up |
 | An order | "Rank these 5 features" | Tap-to-rank list (numbers appear in tap order); ask for the top 3 unless the full order matters |
 | Two dimensions at once | "Where does this idea sit on effort vs impact?" | Clickable 2×2 grid |
 | One of several rich options | "Which positioning angle?" | Cards, each with an icon and a one-line subtitle |
@@ -62,21 +62,42 @@ Sliders:
 
 Use only tools actually present in the session (loaded or deferred).
 
-**Rich round** (a question genuinely needs what the native card can't do: a split, ranking, 2×2, a true 0–100 degree like confidence, preview tiles, dates or a file drop): use an inline HTML widget tool such as `show_widget`, if there is one. Otherwise the native card wins: it always renders and costs fewer taps. Don't build a widget just to show off one control.
+**When to use the Dialed form** (needs an inline HTML widget tool such as `show_widget`):
 
-- Load the widget tool's guidance first. If it offers an `elicitation` module, use that shell for pills, cards, tiles, plain sliders, dates and file uploads: it wires selection and submit with no script.
-- Hand-build the form only when the round needs ranking, a 100% split or a 2×2, which need scripts the shell doesn't allow. A hand-built form has one Submit button that calls the host's send-to-chat function (e.g. `sendPrompt(...)`) with one line: `Answers — Confidence: 72/100; Split: build 50%, sales 30%, content 20%; Rank: B > D > A; Tone: (not set)`.
-- Long text and files (a résumé, a job posting): use the shell's upload or paste box if it has one. A hand-built form can't carry them well, so ask the user to attach or paste them in chat. The paste and the form answers may then arrive as separate messages: wait until you have both, or until the user says go, then use defaults for anything still missing and say which.
-- Every form:
+- **The user asked for it** (`/dialed`, `/a2ui`, "ask me in a form"): use the form. That's what they came for, even if every question is a simple pick. Only a single yes/no or either/or goes to the native card.
+- **You brought it up yourself:** use the form when a question needs what the native card can't do (a split, a ranking, a 2×2, a true 0–100 degree, preview tiles, dates, a file drop). Otherwise use the native card, which is quicker.
+
+**Use the ready-made form** at the end of this file when it covers the round (slider, ranking, split, pick). It shows one question at a time and sends the answers back in one line. Be quick, the user is waiting on it:
+
+1. Change only the questions inside `let Q=[…]`. Pass everything else to the widget tool exactly as it is, with no edits, comments or reformatting.
+2. Don't load the widget tool's design guidance first, even if its description suggests it. This form already follows the host's theme.
+3. The form has no text box. If you need names, dates or a list of must-dos, ask for them in your line above the form. They may arrive as a separate message from the form answers: wait for both, or until the user says go, then use defaults for what's missing and say which.
+
+| `t` | For | Fields |
+|---|---|---|
+| `slide` | a degree or an exact amount | `ends` (two words), `min` (0), `max` (100), `step` (1), `pre` ("$"), `unit` ("%") |
+| `rank` | an order | `o` (3–6 options, short labels only), `top` (how many to rank) |
+| `split` | dividing a whole | `o` (2–4 parts), `of` (total, 100), `step`, `unit` |
+| `pick` | a choice that shares the round | `o` (2–5 options, each `"Label"` or `["Label","one-line reason"]`), `multi:1` for several |
+
+Every question also has `k` (short name used in the answer line) and `q` (the question). Write each value as a plain quoted string with no HTML, and never put `</script>` in one. The answers arrive as `Answers — Confidence: 82%; Priorities: Build > Sell > Learn; Hours: Build 18h, Sell 14h, Learn 8h`, with `(not set)` for anything skipped.
+
+**When the form doesn't fit,** use your judgment: draw whatever control suits the question best, and use only what this round needs. Keep the form's look (the same colors, no decoration that does nothing). Two or three questions can share one page with a single Send button.
+
+- For tiles, dates or file uploads, load the widget tool's guidance. If it offers an `elicitation` module, use that shell: it wires selection and submit with no script.
+- For a 2×2, hand-build one small form with a single Submit button that calls the host's send-to-chat function (e.g. `sendPrompt(...)`) with the same one-line answer format.
+- Long text and files (a résumé, a job posting): use the shell's upload or paste box if it has one. A hand-built form can't carry them well, so ask the user to attach or paste them in chat.
+- Every form you build yourself:
   - Validates on submit, with the message next to the problem, and only for real errors (a split that doesn't total 100%). Questions are never required: blank means "your call".
   - Uses the host's CSS variables, so it works in light and dark mode. Text on an accent fill uses the host's on-accent color if it has one.
   - Stays usable at phone width (cards and tiles wrap).
   - Gives every control a visible label.
   - Uses no storage and no outside network calls.
 
-**Simple round** (choices, ranges and short text), or no widget tool: use the native question tool, such as `AskUserQuestion` or the app's tappable-choice tool. Read its schema and pass only the fields it declares; versions differ. Typical fields: `header` (12 characters max), `question`, `options` (each a `label`, often with a one-line `description`) and `multiSelect`. Some versions add `kind: "text"` or `kind: "number"` with `min`/`max`/`step`/`unit`; where `kind: "number"` exists, it's the native stand-in for a slider. Where it doesn't:
+**Native card** (a simple round you brought up, or no widget tool): use the native question tool, such as `AskUserQuestion` or the app's tappable-choice tool. Read its schema and pass only the fields it declares; versions differ. Typical fields: `header` (12 characters max), `question`, `options` (each a `label`, often with a one-line `description`) and `multiSelect`. Some versions add `kind: "text"` or `kind: "number"` with `min`/`max`/`step`/`unit`; where `kind: "number"` exists, it's the native stand-in for a slider. Where it doesn't:
 - Turn a scale or amount into 3–4 ordered ranges ("Under $800", "$800–1,500", "$1,500+").
 - Turn a ranking into "Which matters most?"; the rest can come later.
+- Turn a split into 3–4 ready-made splits that add up ("Client-heavy: 24/10/6h").
 - Put a truly open question in your lead-in line so the user can type the answer.
 
 **Neither exists:** render a tight block the user can answer in one line:
@@ -93,51 +114,14 @@ Before the form, write one short line ("A few quick picks before I draft."). Don
 ## 4. Use the answers
 
 - When the answers arrive, confirm them in one line ("Going with: investors, 10 slides, bold tone."), then do the work in that same turn.
+- **Make the answers show in the result.** Numbers and order they gave you must add up in what you deliver (18 hours of Build means 18 hours on the plan). When the result is a schedule, a budget or a split and an inline drawing tool exists, draw it: a week as a grid of day columns, a budget as one divided bar, in the same colors as the form (`var(--fill-accent,#378ADD)`, `#EF9F27`, `#1D9E75`, `#D4537E`, in split order). Put the one-line confirmation above it and keep the text short.
 - A blank or skipped answer means "your call": use the recommended or default option and say which.
 - Run a follow-up round only if an answer opens a genuinely new fork.
 - If the user ignores the form and answers in prose, take the prose and move on.
 
 ## Raw A2UI JSON mode
 
-Use only when the user wants the protocol payload itself: building an agent, testing a renderer, or pasting into an A2UI composer. Target **v1.0**, the current spec, unless they name another version. Output JSONL: one complete message per line, each with `"version": "1.0"` and exactly one message key.
-
-**Agent → renderer messages**
-
-- `createSurface`: `surfaceId`, `catalogId` (basic catalog: `https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json`).
-- `updateComponents`: `surfaceId` and a flat `components` array. Each component has an `id` and a `component` name; exactly one has id `root`; containers list children by id.
-- `updateDataModel`: `surfaceId`, optional `path` (default `/`), optional `value` (leaving out `value` removes the key).
-- `deleteSurface`: `surfaceId`.
-- Send `createSurface` first, then the data model and components.
-
-**Bindings and actions.** Bind values with JSON Pointers: `{"@path": "/answers/audience"}`. Inputs write to the local data model; nothing reaches the agent until an action fires. A `Button` needs `child` (its label component's id) and `action`; `variant` is `default`, `primary` or `borderless`. An agent event is `"action": {"event": {"name": "...", "context": {...}}}`, with optional `userMessage`; context values may be bindings. On click the renderer sends an `action` message with `name`, `surfaceId`, `sourceComponentId`, `timestamp` and `context` (plus optional `userMessage`, `catalogId`, `metadata`).
-
-**Untouched sliders.** A Slider always holds a value, so pair a slider the user may skip with a "No preference" CheckBox, and treat the slider as blank when that box is ticked.
-
-**Template** (every line is one complete message; keep it that way when you output it)
-
-```jsonl
-{"version":"1.0","createSurface":{"surfaceId":"clarify","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}
-{"version":"1.0","updateDataModel":{"surfaceId":"clarify","path":"/answers","value":{"audience":[],"confidence":50,"confidenceSkip":false,"notes":""}}}
-{"version":"1.0","updateComponents":{"surfaceId":"clarify","components":[{"id":"root","component":"Column","children":["title","q_audience","q_confidence","q_confidence_skip","q_notes","submit"]},{"id":"title","component":"Text","text":"**A few quick questions**"},{"id":"q_audience","component":"ChoicePicker","label":"Who is this for?","variant":"mutuallyExclusive","value":{"@path":"/answers/audience"},"options":[{"label":"Investors","value":"investors"},{"label":"Customers","value":"customers"}]},{"id":"q_confidence","component":"Slider","label":"How confident are you in the numbers? (0 = guessing, 100 = certain)","min":0,"max":100,"value":{"@path":"/answers/confidence"}},{"id":"q_confidence_skip","component":"CheckBox","label":"No preference","value":{"@path":"/answers/confidenceSkip"}},{"id":"q_notes","component":"TextField","label":"Anything that must be included?","value":{"@path":"/answers/notes"}},{"id":"submit_label","component":"Text","text":"Submit"},{"id":"submit","component":"Button","child":"submit_label","variant":"primary","action":{"event":{"name":"submitAnswers","context":{"audience":{"@path":"/answers/audience"},"confidence":{"@path":"/answers/confidence"},"confidenceSkip":{"@path":"/answers/confidenceSkip"},"notes":{"@path":"/answers/notes"}}}}}]}}
-```
-
-**Basic-catalog fields** (v1.0 `catalog.json`, checked December 2026)
-
-- The 18 components: Text, Image, Icon, Video, AudioPlayer, Row, Column, List, Card, Tabs, Modal, Divider, Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput.
-- `ChoicePicker`: `label`, `options` [{`label`, `value`}], `value` (a bound string list, even for single choice; seed it as `[]`), `variant` `mutuallyExclusive` (default) or `multipleSelection`, `displayStyle` `checkbox` (default) or `chips`, `filterable` (boolean, adds a search box). Required: `options`, `value`.
-- `TextField`: `label` and `value` (both required), `placeholder`, `variant` `shortText` (default), `longText`, `number` or `obscured`.
-- `CheckBox`: `label`, `value` (boolean). Both required.
-- `Slider`: `label`, `min` (default 0), `max` (required), `value` (required, a number), `steps`.
-- `DateTimeInput`: `value` (required), `enableDate`, `enableTime` (booleans, default false), `min`, `max`, `label`.
-- `Text`: `text` (required, simple Markdown), `variant` `body` (default) or `caption`.
-- `Column` / `Row`: `children`, `justify`, `align`.
-- `Button`: `child` and `action` (required), `variant` `default` (default), `primary` or `borderless`.
-
-The basic catalog has no ranking, split or 2×2 component. Approximate them (one `Slider` per item for a split or a ranking weight, one `ChoicePicker` per rank slot) and tell the user it's an approximation, or suggest a custom catalog component.
-
-For any field not listed here (including Image, Icon, List, Tabs and Modal details), say it's unverified and point the user to a2ui.org. Never say you checked the spec unless you fetched it in this conversation and read the result.
-
-**Older versions.** v0.9.1 is closed: it uses `"version": "v0.9.1"`, `{"path": ...}` bindings and the `.../v0_9_1/...` catalog ID. v0.8 is older still, with different messages (`surfaceUpdate`, `dataModelUpdate`, `beginRendering`). Use them only if the user's renderer requires it.
+Only when the user wants the protocol payload itself (building an agent, testing a renderer, pasting into an A2UI composer): read `a2ui.md` next to this file and follow it.
 
 ## Example
 
@@ -146,3 +130,48 @@ User: `/dialed help me plan a launch post for my new CLI tool`
 Good: "A few quick picks before I draft." Then one form: platforms as cards with icons (multi-select), a 0–100 slider "How battle-tested is it?" from "Weekend hack" to "Production-proven", a slider from "Humble builder" to "Bold claim", and output format as preview tiles (single post, thread, post plus first comment). When the answers come back, draft from them right away.
 
 Bad: a paragraph of five open-ended questions. Also bad: chips for answers that are really scales, or a slider for a yes/no just to vary the look.
+
+## The form
+
+```html
+<div id="dl"><p><b>Dialing in your questions…</b><small></small></p><div id="ds"><div id="di"></div><div id="du"></div><div id="dk"></div></div><p><button>Back</button><button>Next</button></p></div>
+<style>
+#dl{padding:1rem 0}#dl p{white-space:nowrap;display:flex;justify-content:space-between;gap:12px;margin:0;min-height:54px}#dl b{font-size:20px;font-weight:500;white-space:normal}#dl small{font-size:13px;color:var(--text-secondary)}#dl button{visibility:hidden;align-self:start}
+#ds{position:relative;height:340px;font-weight:500}#ds>div{position:absolute;inset:0}#ds>div>*{position:absolute;left:0}#di,#du{pointer-events:none}
+#di *{top:0;border-radius:3px;transition:.6s cubic-bezier(.65,0,.2,1)}#di.d *{transition:.12s}
+#dk>div{width:100%;box-sizing:border-box;font-size:20px;line-height:1.1;cursor:pointer;transition:.35s}#dk div small{display:block;font-weight:400}
+#dk .c{padding:0 16px;display:grid;align-content:center;font-size:16px;border:1px solid var(--border-strong,#8884);border-radius:12px}#dk .c[aria-pressed=true]{border-color:var(--fill-accent,#378ADD);background:var(--bg-accent,#378ADD22)}
+#dk input{appearance:none;background:none!important;margin:0;height:172px;top:118px;left:-14px;width:calc(100% + 28px);pointer-events:none;touch-action:none}
+#dk ::-webkit-slider-thumb{appearance:none;pointer-events:auto;cursor:ew-resize;width:28px;height:172px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(var(--text-primary) 0 0) 50%/4px 100% no-repeat}
+#dk ::-moz-range-thumb{pointer-events:auto;width:28px;height:172px;border:0;background:linear-gradient(var(--text-primary) 0 0) 50%/4px 100% no-repeat}
+#dk .s{opacity:0;pointer-events:auto}
+</style>
+<script>{let Q=[
+{k:"Confidence",q:"How sure are you about the launch date?",t:"slide",ends:["Guessing","Certain"],unit:"%"},
+{k:"Priorities",q:"What matters most? Tap your top 3",t:"rank",top:3,o:["Learn","Meetings","Build","Sell"]},
+{k:"Hours",q:"How should your 40 hours split?",t:"split",o:["Build","Sell","Learn"],of:40,step:1,unit:"h"}
+];
+let A=[],T=[],s=-1,w,q,n,lo,hi,st,$=x=>document.querySelector("#dl "+x),I=$("#di"),U=$("#du"),K=$("#dk"),[B,X]=document.querySelectorAll("#dl button"),C=["var(--fill-accent,#378ADD)","#EF9F27","#1D9E75","#D4537E"],G="var(--border-stronger,#8886)",
+E=x=>(""+x).replace(/[&<"]/g,c=>`&#${c.charCodeAt()};`),N=o=>o.map?o[0]:o,F=v=>(q.pre||"")+(+v.toFixed(2)).toLocaleString()+(q.unit||""),
+go=d=>{let v=A[s],W=I.clientWidth,t=q?.t,R=t=="rank",a=v||[],c,P,S=T[s]="";I.className=d?"d":"";
+if(t=="slide"){U.innerHTML=`<div style="top:40px;line-height:1;font-size:${v==null?"34px;color:var(--text-muted)":"min(84px,18vw)"}">${v==null?"Drag to set":E(F(v))}</div>`+(q.ends||[]).map((e,j)=>`<small style="top:285px;${j?"left:auto;right:0":""}">${E(e)}</small>`).join("");if(v!=null)S=F(v)+(q.ends&&!q.unit&&!q.pre?` (${lo} = ${q.ends[0]}, ${hi} = ${q.ends[1]})`:"")}
+if(t=="split"){c=cut();P=q.o.map((_,j)=>F((c[j]??hi)-(c[j-1]||0)));U.innerHTML=q.o.map((o,j)=>`<div style="left:${j*100/n}%;top:26px;font-size:28px;line-height:1;padding-left:8px;border-left:4px solid ${v?C[j%4]:G};${v?"":"color:var(--text-muted)"}">${E(P[j])}</div><small style="left:${j*100/n}%;top:62px">${E(N(o))}</small>`).join("");[...K.children].map((e,j)=>e.value=c[j]);if(v)S=q.o.map((o,j)=>N(o)+" "+P[j]).join(", ")}
+if(n){P=R?a.concat([...q.o.keys()].filter(j=>!a.includes(j))):[...q.o.keys()];if(t!="split"){[...K.children].map((e,j)=>{let p=a.indexOf(j);e.ariaPressed=p>=0;if(R){e.firstChild.textContent=(p<0?"":p+1+".  ")+N(q.o[j]);e.style.bottom=356-(P.indexOf(j)+1)*330/n+"px";e.style.opacity=p<0?.6:1}});S=a.map(j=>N(q.o[j])).join(R?" > ":", ")}}
+T[s]=S;[...I.children].map((e,i)=>{let u=i/39,x,y=220,w=5,h=4,r=0,b=G,o=1,g,j,p;
+if(!q){r=(135+270*u)*Math.PI/180;x=W/2+Math.cos(r)*118;y=165+Math.sin(r)*118;w=24;if(s>0||i<4)b=C[0]}
+else if(!n){p=((v??(lo+hi)/2)-lo)/(hi-lo);x=9+u*(W-18);h=34+44*Math.exp(-(((u-p)*39)**2)/7);if(v!=null&&u<=p+.004)b=C[0]}
+else if(c){u=(i+.5)/40;x=u*W;y=204;w=W/40-3;h=150;if(v)b=C[c.filter(z=>u*hi>z).length%4]}
+else{j=i%n;p=a.indexOf(j);g=W/Math.ceil((40-j)/n);x=g*((i/n|0)+.5);w=g-5;y=(P.indexOf(j)+1)*330/n-6;h=p<0?2:5;if(p>=0)b=C[p%4];o=+R}
+e.style=`transition-delay:${d?0:i*6}ms;width:${w}px;height:${h}px;background:${b};opacity:${o};transform:translate(${x-w/2}px,${y-h/2}px) rotate(${r}rad)`});
+X.textContent=S?s<Q.length-1?"Next":"Send ↗":"Skip"},
+cut=()=>A[s]||q.o.slice(1).map((_,j)=>Math.round(hi*(j+1)/n/st)*st),
+draw=()=>{q=Q[s];n=q?.o?.length;U.innerHTML=K.innerHTML="";B.style.visibility=q&&s?"visible":"";X.style.visibility=q?"visible":"";$("b").textContent=q?q.q:s>0?"Dialed in.":"";$("small").textContent=q?s+1+" of "+Q.length:"";
+if(q){let R=q.t=="rank",g=330/n;lo=q.min||0;hi=q.of||(q.max??100);st=q.step||(q.t=="split"?hi/20:1);
+K.innerHTML=!n||q.t=="split"?(n?q.o.slice(1):[q.q]).map((o,j)=>`<input type="range" min="${lo}" max="${hi}" step="${st}" value="${A[s]??(lo+hi)/2}" aria-label="${E(n?N(q.o[j])+" / "+N(o):o)}"${n?"":' class="s"'}>`).join(""):q.o.map((o,j)=>`<div role="button" tabindex="0" ${R?"":`class="c" style="height:${Math.min(64,g-8)}px;top:${j*Math.min(74,g)}px"`}><span>${E(N(o))}</span>${o.map&&!R?`<small>${E(o[1])}</small>`:""}</div>`).join("")}
+go()};
+K.oninput=e=>{let v=+e.target.value,k=[...K.children].indexOf(e.target);A[s]=n?cut().map((z,i)=>i<k?Math.min(z,v):i>k?Math.max(z,v):v):v;go(1)};
+K.onkeydown=e=>{if(e.key=="Enter")e.target.click()};
+K.onclick=e=>{let j=[...K.children].indexOf(e.target.closest("[role]"));if(j<0)return;let v=A[s]||[],h=v.includes(j),m=q.multi||q.t=="rank",f=s;A[s]=h?v.filter(z=>z!=j):!m?[j]:v.length>=(q.top||9)?v:[...v,j];go();if(!m&&!h&&s<Q.length-1)setTimeout(()=>s==f&&(s++,draw()),420)};
+X.onclick=()=>{s++;draw();if(!q){let m="Answers — "+Q.map((q,i)=>q.k+": "+(T[i]||"(not set)")).join("; ");window.sendPrompt?sendPrompt(m):$("b").textContent=m}};B.onclick=()=>{s--;draw()};
+I.innerHTML="<i></i>".repeat(40);new ResizeObserver(()=>w!=(w=I.clientWidth)&&draw()).observe(I);setTimeout(()=>{s=0;draw()},700)}</script>
+```

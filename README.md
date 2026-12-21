@@ -4,7 +4,7 @@
 
 ![Dialed demo](assets/demo.gif)
 
-<sub>Illustration. Real forms use your Claude app's own styling.</sub>
+<sub>Animated demo. The real form follows your Claude app's light or dark theme. In a terminal, you get Claude Code's own question card.</sub>
 
 Instead of a wall of questions, Claude hands you sliders, cards and tap-to-rank lists. Inspired by Google's [A2UI](https://a2ui.org).
 
