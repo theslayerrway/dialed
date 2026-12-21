@@ -10,13 +10,13 @@ Instead of a wall of questions, Claude hands you sliders, cards and tap-to-rank 
 
 ## Install
 
+**Claude apps and Cowork:** find **Dialed** in the Claude directory and add it.
+
 **Claude Code**
 ```
 /plugin marketplace add theslayerrway/dialed
 /plugin install dialed@dialed
 ```
-
-**Claude apps:** add `plugins/dialed/skills/dialed/SKILL.md` as a skill.
 
 ## Use
 
