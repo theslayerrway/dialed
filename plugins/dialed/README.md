@@ -2,7 +2,7 @@
 
 **Stop typing. Get dialed in.**
 
-![Dialed demo](assets/demo.gif)
+![Dialed demo](https://raw.githubusercontent.com/theslayerrway/dialed/main/assets/demo.gif)
 
 <sub>Illustration. Real forms use your Claude app's own styling.</sub>
 
