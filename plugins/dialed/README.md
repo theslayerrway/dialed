@@ -6,7 +6,7 @@
 
 <sub>Illustration. Real forms use your Claude app's own styling.</sub>
 
-Dialed makes Claude ask its clarifying questions as clickable UI instead of a wall of text. It picks the control from the shape of each answer: sliders for scales, linked sliders for splitting a whole, tap-to-rank lists for priorities, cards and preview tiles for rich choices, and the app's own question card for simple picks. One round of taps replaces a long back-and-forth. Inspired by Google's A2UI spec, and it can also write A2UI v1.0 JSON for people building agents.
+Dialed gets Claude to ask its clarifying questions as things you click, not paragraphs you have to answer. Each question gets the control that fits it: a slider for "how sure are you," linked sliders for splitting your time, a tap-to-rank list for priorities, cards for bigger choices, and the app's own question card for quick picks. You tap through one round and Claude gets to work. It's inspired by Google's A2UI spec, and if you build agents, it can write A2UI v1.0 JSON too.
 
 ## Use
 
@@ -14,7 +14,7 @@ Type `/dialed` before a task, or say "ask me in a form."
 
 ## What it runs and sends
 
-Dialed is a single skill made of instructions. It runs no code of its own, stores nothing, and sends no data anywhere. The forms it asks Claude to draw make no network calls. When you ask for raw A2UI JSON, Claude may look up the public spec at a2ui.org.
+Dialed is one skill, just instructions. It doesn't run code, store anything, or send your data anywhere, and the forms it draws make no network calls. If you ask for raw A2UI JSON, Claude may check the public spec at a2ui.org.
 
 ## License
 

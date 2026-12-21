@@ -1,6 +1,6 @@
 {
   "name": "dialed",
-  "description": "Dialed: Claude asks its clarifying questions as clickable UI instead of a wall of text.",
+  "description": "Claude asks its clarifying questions as sliders, cards and tap-to-rank lists, not a wall of text.",
   "owner": {
     "name": "theslayerrway",
     "url": "https://github.com/theslayerrway"
@@ -9,8 +9,8 @@
     {
       "name": "dialed",
       "source": "./plugins/dialed",
-      "description": "Claude asks its clarifying questions as clickable UI (sliders, ranking, cards, preview tiles) instead of a wall of text.",
-      "version": "1.1.1"
+      "description": "Claude asks its clarifying questions as sliders, cards and tap-to-rank lists, not a wall of text.",
+      "version": "1.1.2"
     }
   ]
 }

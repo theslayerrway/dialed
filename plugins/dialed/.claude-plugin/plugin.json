@@ -1,8 +1,8 @@
 {
   "name": "dialed",
   "displayName": "Dialed",
-  "version": "1.1.1",
-  "description": "Claude asks its clarifying questions as clickable UI (sliders, ranking, cards, preview tiles) instead of a wall of text. A2UI-inspired; also writes A2UI v1.0 JSON.",
+  "version": "1.1.2",
+  "description": "Claude asks its clarifying questions as sliders, cards and tap-to-rank lists, not a wall of text. Inspired by A2UI, and it can write A2UI v1.0 JSON too.",
   "author": {
     "name": "theslayerrway",
     "url": "https://github.com/theslayerrway"
