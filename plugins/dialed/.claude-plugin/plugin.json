@@ -17,6 +17,5 @@
     "elicitation",
     "ui",
     "clarifying-questions"
-  ],
-  "icon": ".claude-plugin/icon.png"
+  ]
 }
