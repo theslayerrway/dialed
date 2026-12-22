@@ -1,7 +1,7 @@
 {
   "name": "dialed",
   "displayName": "Dialed",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Claude asks its clarifying questions as sliders, cards and tap-to-rank lists, not a wall of text. Inspired by A2UI, and it can write A2UI v1.0 JSON too.",
   "author": {
     "name": "theslayerrway",

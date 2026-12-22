@@ -62,12 +62,17 @@ Sliders:
 
 Use only tools actually present in the session (loaded or deferred).
 
-**When to use the Dialed form** (needs an inline HTML widget tool such as `show_widget`):
+**When the user asked for it** (`/dialed`, `/a2ui`, "ask me in a form") and there is an inline HTML widget tool such as `show_widget`, go by the questions:
 
-- **The user asked for it** (`/dialed`, `/a2ui`, "ask me in a form"): use the form. That's what they came for, even if every question is a simple pick. Only a single yes/no or either/or goes to the native card.
-- **You brought it up yourself:** use the form when a question needs what the native card can't do (a split, a ranking, a 2×2, a true 0–100 degree, preview tiles, dates, a file drop). Otherwise use the native card, which is quicker.
+- **All picks, dates, files or short text:** the one-page form.
+- **Any slider, ranking or split:** the Dialed form. If the round mixes these with picks, everything goes in the Dialed form. Never show two forms.
+- **A single yes/no or either/or:** the native card.
 
-**Use the ready-made form** at the end of this file when it covers the round (slider, ranking, split, pick). It shows one question at a time and sends the answers back in one line. Be quick, the user is waiting on it:
+**When you brought it up yourself,** use the native card, unless a question needs what it can't do (a split, a ranking, a 2×2, a true 0–100 degree, preview tiles, dates, a file drop). Then go by the list above.
+
+**The one-page form.** Load only the widget tool's `elicitation` guidance and use that shell: it wires selection and submit with no script. Show all the questions together, up to 4, grouped with clear lines between them: pills for short picks, cards with an icon and a one-line subtitle for richer ones, Skip and Continue at the bottom. If there is no such shell, use the Dialed form.
+
+**The Dialed form** is ready-made, at the end of this file (slider, ranking, split, pick). It shows one question at a time and sends the answers back in one line. Be quick, the user is waiting on it:
 
 1. Change only the questions inside `let Q=[…]`. Pass everything else to the widget tool exactly as it is, with no edits, comments or reformatting.
 2. Don't load the widget tool's design guidance first, even if its description suggests it. This form already follows the host's theme.
@@ -82,11 +87,10 @@ Use only tools actually present in the session (loaded or deferred).
 
 Every question also has `k` (short name used in the answer line) and `q` (the question). Write each value as a plain quoted string with no HTML, and never put `</script>` in one. The answers arrive as `Answers — Confidence: 82%; Priorities: Build > Sell > Learn; Hours: Build 18h, Sell 14h, Learn 8h`, with `(not set)` for anything skipped.
 
-**When the form doesn't fit,** use your judgment: draw whatever control suits the question best, and use only what this round needs. Keep the form's look (the same colors, no decoration that does nothing). Two or three questions can share one page with a single Send button.
+**When neither form fits,** use your judgment: draw whatever control suits the question best, and use only what this round needs. Keep the form's look (the same colors, no decoration that does nothing). Two or three questions can share one page with a single Send button.
 
-- For tiles, dates or file uploads, load the widget tool's guidance. If it offers an `elicitation` module, use that shell: it wires selection and submit with no script.
 - For a 2×2, hand-build one small form with a single Submit button that calls the host's send-to-chat function (e.g. `sendPrompt(...)`) with the same one-line answer format.
-- Long text and files (a résumé, a job posting): use the shell's upload or paste box if it has one. A hand-built form can't carry them well, so ask the user to attach or paste them in chat.
+- Long text and files (a résumé, a job posting): use the one-page form's upload or paste box if it has one. A hand-built form can't carry them well, so ask the user to attach or paste them in chat.
 - Every form you build yourself:
   - Validates on submit, with the message next to the problem, and only for real errors (a split that doesn't total 100%). Questions are never required: blank means "your call".
   - Uses the host's CSS variables, so it works in light and dark mode. Text on an accent fill uses the host's on-accent color if it has one.

@@ -6,7 +6,9 @@
 
 <sub>Animated demo. The real form follows your Claude app's light or dark theme.</sub>
 
-Dialed gets Claude to ask its clarifying questions as things you click, not paragraphs you have to answer. Each question gets the control that fits it: a slider for "how sure are you," a bar you drag to split your time, a tap-to-rank list for priorities, cards for bigger choices, and the app's own question card for quick picks. You tap through one round and Claude gets to work. It's inspired by Google's A2UI spec, and if you build agents, it can write A2UI v1.0 JSON too.
+Claude asks its questions as things you click, not paragraphs you have to answer. Quick picks come on one page. Anything you'd drag or rank gets a slider, a bar to split your time, or a tap-to-rank list. You go through it once and Claude gets to work.
+
+Inspired by Google's A2UI spec. If you build agents, it can write A2UI v1.0 JSON too.
 
 ## Use
 
