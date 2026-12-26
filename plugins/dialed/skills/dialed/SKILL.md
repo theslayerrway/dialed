@@ -23,7 +23,7 @@ Good UI can't rescue bad questions.
 - **Bring what you know that they may not have weighed.** If the work lands on dates, check them (a holiday, a weekend) and ask about availability.
 - **Most decisive question first.** Its answer often makes the others unnecessary.
 - **Ask everything that changes the work, in one form.** There is no set number: a small task may need two questions, a launch or a trip may need eight. Never drop one that matters to keep the form short, and never add one to fill it. If the user names the things they want to be asked about, ask about all of them. A second round is only for something an answer opens up.
-- **2–4 options per choice** (up to 5 in the form, up to 6 to rank), labels of 1–5 words, mutually exclusive unless it's genuinely multi-select. Searchable pickers for long lists are the exception.
+- **2–4 options per choice** (up to 5 on a page, up to 6 to rank), labels of 1–5 words, mutually exclusive unless it's genuinely multi-select. Searchable pickers for long lists are the exception.
 - **Recommended option first**, marked "(Recommended)", only when you have a real reason.
 - **Don't write your own "Other" or "Skip" options.** The user can always type or leave a question blank. A Skip or Other that the host UI adds on its own is fine. "No preference" is different: it's a real answer, so preference picks (OS, style, brand) get one.
 - **Each question stands alone.** The user may see only the form, so name the subject inside the question ("How confident are you the CLI is production-ready?", not "Confidence?").
@@ -55,7 +55,7 @@ Count taps: a form shouldn't cost more taps than the native card would for the s
 
 Sliders:
 - Label both ends in words. Show a live value where the renderer allows scripts.
-- **A slider the user never moved is blank**, not an answer. Show it visibly unset (muted handle, "Drag to set"), not parked at a value. Track which sliders were touched and report untouched ones as "(not set)", so you use your default instead of treating the starting position as a choice. A no-script shell can't tell whether a slider moved, so there, give a skippable slider a "No preference" pill next to it.
+- **A slider the user never moved is blank**, not an answer. Show it visibly unset (muted handle, "Drag to set"), not parked at a value. Track which sliders were touched and report untouched ones as "(not set)", so you use your default instead of treating the starting position as a choice.
 - Show whole numbers (72, not 72.4) and money to the step size.
 
 ## 3. Pick the renderer
@@ -64,7 +64,7 @@ Use only tools actually present in the session (loaded or deferred).
 
 **When the user asked for it** (`/dialed`, `/a2ui`, "ask me in a form") and there is an inline HTML widget tool such as `show_widget`, go by the questions:
 
-- **The page** is the default: every question together on one page, one Send button, nothing to click through. Use it for any mix of questions, however many there are.
+- **The page** is the default: every question together on one page, one Send button, nothing to click through, however many questions there are.
 - **The dial** takes the screen one question at a time, with big controls. Use it only for one to three questions that are all sliders, rankings or splits, or when the user asks for one at a time.
 - **A single yes/no or either/or:** the native card.
 
@@ -72,33 +72,28 @@ Never show two forms for one round.
 
 **When you brought it up yourself,** use the native card, unless there are more questions than it holds or one needs what it can't do (a split, a ranking, a 2×2, a true 0–100 degree, dates, a file drop). Then go by the list above.
 
-**Both forms are ready-made** HTML files in this skill's folder, named page and dial. Read the one you need, then show it. Be quick, the user is waiting on it:
+**The page, ready-made.** With no ranking, split or 2×2 in the round, load only the widget tool's `elicitation` guidance and use that shell. It already does pills, cards, sliders, dates, file drops and text, and it wires the sending for you. Give every slider a "No preference" pill, because the shell can't tell whether a slider was moved. This is the fastest route, so take it whenever it fits.
 
-1. Change only the questions inside `let Q=[…]`. Pass everything else to the widget tool exactly as it is, with no edits, comments or reformatting.
-2. Don't load the widget tool's design guidance first, even if its description suggests it. These forms already follow the host's theme.
+**The page, drawn.** With a ranking, split or 2×2 in the round, draw the whole page yourself as one small widget. Skip the design guidance: what follows is enough. Be quick, the user is waiting, so keep the drawing plain and the code short.
 
-| `t` | For | Fields |
-|---|---|---|
-| `slide` | a degree or an exact amount | `ends` (two words), `min` (0), `max` (100), `step` (1), `pre` ("$"), `unit` ("%") |
-| `rank` | an order | `o` (3–6 options, short labels only), `top` (how many to rank) |
-| `split` | dividing a whole | `o` (2–4 parts), `of` (total, 100), `step`, `unit` |
-| `pick` | a choice | `o` (2–5 options, each `"Label"` or `["Label","one-line reason"]` for a card), `multi:1` for several |
-| `date`, `text` | a date, a short answer | page only |
+- Each question gets a row: the question in medium weight on the left, a small muted hint or the live answer on the right, the control under it, and a thin line before the next one. No boxes around rows and no decoration that does nothing.
+- **Slider:** a strip of about 40 short upright marks. The marks light up in blue to the point the user drags to, and stand a little taller around it. Gray, with the hint "Drag to set", until it's touched. The value shows large on the right. The two end words sit underneath.
+- **Ranking:** pills in a row that wrap. Tapping puts 1, 2, 3 in front of the label in tap order, and tapping again takes it out and closes the gap.
+- **Split:** one thick bar cut into colored parts with a line to drag between each pair, so it always adds up. Each part's name and amount sit under the bar and change as it moves. Gray until it's touched.
+- **2×2:** a square grid with both directions named at the edges. One tap drops one dot.
+- **Pick:** pills, or cards when each option has a one-line reason. **Date and text:** the plain input.
+- **Send:** one button at the bottom right, with "Leave anything blank and it's my call." beside it. It sends once, then locks.
 
-Every question also has `k` (short name used in the answer line) and `q` (the question). Write each value as a plain quoted string with no HTML, and never put a script tag in one. The answers arrive as `Answers — Confidence: 82%; Priorities: Build > Sell > Learn; Hours: Build 18h, Sell 14h, Learn 8h`, with `(not set)` for anything skipped.
+**The dial, drawn.** Same controls and colors as the page, but large and one at a time: the question at the top, a count such as "1 of 3", one big control, and Back and Next. The same 40 marks form an open ring while it loads, then slide into place as the slider, the lines of the ranking, or the bar of the split.
 
-If a round needs a file or a long paste and has no slider, ranking or split, load only the widget tool's `elicitation` guidance and use that shell instead. It also shows everything on one page.
+**Every form you draw:**
+- Sends the answers through the host's send-to-chat function (such as `sendPrompt`) as one line: `Answers — Confidence: 82%; Priorities: Build > Sell > Learn; Hours: Build 18h, Sell 14h, Learn 8h`, with `(not set)` for anything the user didn't touch.
+- Takes its colors from the host's theme so it works in light and dark. The order is blue (the host's accent, or #378ADD), amber #EF9F27, green #1D9E75, pink #D4537E.
+- Works at phone width, by touch and by keyboard, and every control has a label.
+- Never requires an answer. Blank means "your call".
+- Shows option text as plain text. Uses no storage, no outside files and no network calls.
 
-**When neither form fits,** use your judgment: draw whatever control suits the question best, and use only what this round needs. Keep the forms' look (the same colors, no decoration that does nothing), and keep all the questions on one page with a single Send button.
-
-- For a 2×2, hand-build one small form with a single Submit button that calls the host's send-to-chat function (such as `sendPrompt`) with the same one-line answer format.
-- Long text and files (a résumé, a job posting): use the elicitation shell's upload or paste box if there is one. Otherwise ask the user to attach or paste them in chat.
-- Every form you build yourself:
-  - Validates on submit, with the message next to the problem, and only for real errors (a split that doesn't total 100%). Questions are never required: blank means "your call".
-  - Uses the host's CSS variables, so it works in light and dark mode. Text on an accent fill uses the host's on-accent color if it has one.
-  - Stays usable at phone width (cards wrap).
-  - Gives every control a visible label.
-  - Uses no storage and no outside network calls.
+Long text and files (a résumé, a job posting) go in the ready-made page's drop zone or paste box. A drawn page can't carry them, so ask the user to attach or paste them in chat.
 
 **Native card** (a simple round you brought up, or no widget tool): use the native question tool, such as `AskUserQuestion` or the app's tappable-choice tool. Read its schema and pass only the fields it declares; versions differ. Typical fields: `header` (12 characters max), `question`, `options` (each a `label`, often with a one-line `description`) and `multiSelect`. Some versions add `kind: "text"` or `kind: "number"` with `min`/`max`/`step`/`unit`; where `kind: "number"` exists, it's the native stand-in for a slider. Where it doesn't:
 - Turn a scale or amount into 3–4 ordered ranges ("Under $800", "$800–1,500", "$1,500+").
@@ -119,7 +114,7 @@ Before the form, write one short line ("A few quick picks before I draft."). Don
 ## 4. Use the answers
 
 - When the answers arrive, confirm them in one line ("Going with: investors, 10 slides, bold tone."), then do the work in that same turn.
-- **Make the answers show in the result.** Numbers and order they gave you must add up in what you deliver (18 hours of Build means 18 hours on the plan). When the result is a schedule, a budget or a split and an inline drawing tool exists, draw it: a week as a grid of day columns, a budget as one divided bar, in the same colors as the form (blue, the host's accent or #378ADD; amber #EF9F27; green #1D9E75; pink #D4537E; in split order). Put the one-line confirmation above it and keep the text short.
+- **Make the answers show in the result.** Numbers and order they gave you must add up in what you deliver (18 hours of Build means 18 hours on the plan). When the result is a schedule, a budget or a split and an inline drawing tool exists, draw it: a week as a grid of day columns, a budget as one divided bar, in the same colors as the form, in split order. Put the one-line confirmation above it and keep the text short.
 - A blank or skipped answer means "your call": use the recommended or default option and say which.
 - Run a follow-up round only if an answer opens a genuinely new fork.
 - If the user ignores the form and answers in prose, take the prose and move on.
