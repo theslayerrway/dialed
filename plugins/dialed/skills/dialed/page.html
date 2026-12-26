@@ -1,0 +1,35 @@
+<div id="dl"><main></main><p><small>Leave anything blank and it's my call.</small><button type="button">Send ↗</button></p></div>
+<style>
+#dl{padding:4px 0}#dl section{padding:16px 0;border-bottom:1px solid var(--border,#8883)}#dl p,#dl header,#dl .ends{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0}#dl p{padding-top:16px;align-items:center}
+#dl header{margin-bottom:12px;font-size:16px;font-weight:500;line-height:1.35}#dl small{font-size:13px;font-weight:400;color:var(--text-secondary)}#dl output{font-size:13px;font-weight:400;color:var(--text-secondary);white-space:nowrap}#dl .on output{font-size:20px;font-weight:500;color:var(--text-primary)}
+#dl .bar{position:relative;height:44px;display:flex;align-items:center;justify-content:space-between;border-radius:4px}#dl .bar:focus-within{outline:2px solid var(--fill-accent,#378ADD);outline-offset:4px}#dl .bar i{width:5px;border-radius:3px;transition:height .15s}#dl .split i{height:44px;border-radius:0;transition:none}#dl .ends{margin-top:8px}#dl .split+.ends small{flex:1;padding-left:8px}
+#dl .bar input{appearance:none;position:absolute;left:-14px;top:0;width:calc(100% + 28px);height:44px;margin:0;background:none!important;cursor:pointer;opacity:0}#dl .split input{opacity:1;pointer-events:none;outline:0}
+#dl .split ::-webkit-slider-thumb{appearance:none;pointer-events:auto;cursor:ew-resize;width:28px;height:44px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(var(--text-primary) 0 0) 50%/4px 100% no-repeat}
+#dl .split ::-moz-range-thumb{pointer-events:auto;width:28px;height:44px;border:0;background:linear-gradient(var(--text-primary) 0 0) 50%/4px 100% no-repeat}
+#dl .opts{display:flex;flex-wrap:wrap;gap:8px}#dl .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}#dl [role=button]{padding:8px 14px;font-size:14px;line-height:1.35;border:1px solid var(--border-strong,#8885);border-radius:18px;cursor:pointer}#dl .cards [role=button]{padding:12px 14px;border-radius:12px}#dl .cards small{display:block}#dl [aria-pressed=true]{border-color:var(--fill-accent,#378ADD);background:var(--bg-accent,#378ADD22)}
+#dl input[type=text]{width:100%;box-sizing:border-box}
+</style>
+<script>{let Q=[
+{k:"Confidence",q:"How sure are you about the launch date?",t:"slide",ends:["Guessing","Certain"],unit:"%"},
+{k:"Priorities",q:"What matters most?",t:"rank",top:3,o:["Learn","Meetings","Build","Sell"]},
+{k:"Hours",q:"How should your 40 hours split?",t:"split",o:["Build","Sell","Learn"],of:40,step:1,unit:"h"}
+];
+let A=[],S=[],root=document.querySelector("#dl"),list=root.querySelector("main"),send=root.querySelector("button"),C=["var(--fill-accent,#378ADD)","#EF9F27","#1D9E75","#D4537E"],G="var(--border-stronger,#8886)",
+each=(a,f)=>Array.from(a,f),E=x=>{let d=document.createElement("i");d.textContent=x;return d.innerHTML},css=(e,c)=>e.setAttribute("style",c),N=o=>Array.isArray(o)?o[0]:o,F=(q,v)=>(q.pre||"")+(+v.toFixed(2)).toLocaleString()+(q.unit||""),
+range=q=>{let hi=q.of||(q.max??100);return[q.min||0,hi,q.step||(q.t=="split"?hi/20:1)]},
+cut=(q,i)=>{let[,hi,st]=range(q),n=q.o.length;return A[i]||each(q.o.slice(1),(_,j)=>Math.round(hi*(j+1)/n/st)*st)},
+paint=i=>{let q=Q[i],v=A[i],box=list.children[i],marks=box.querySelectorAll(".bar i"),note="",[lo,hi]=range(q);S[i]="";
+if(q.t=="slide"){let p=((v??lo)-lo)/(hi-lo);each(marks,(e,j)=>css(e,"height:"+(v==null?16:14+26*Math.exp(-((j-p*39)**2)/6))+"px;background:"+(v!=null&&j/39<=p+.004?C[0]:G)));note=v==null?"Drag to set":F(q,v);if(v!=null)S[i]=note+(q.ends&&!q.unit&&!q.pre?" ("+lo+" = "+q.ends[0]+", "+hi+" = "+q.ends[1]+")":"")}
+else if(q.t=="split"){let c=cut(q,i),w=each(q.o,(_,j)=>(c[j]??hi)-(c[j-1]||0)),names=box.querySelectorAll(".ends small");each(marks,(e,j)=>css(e,"width:"+100*w[j]/hi+"%;background:"+(v?C[j%4]:G)+";opacity:"+(v?1:1-j*.2)));each(names,(e,j)=>{e.textContent=N(q.o[j])+" "+F(q,w[j]);css(e,"border-left:3px solid "+(v?C[j%4]:G))});each(box.querySelectorAll("input"),(e,j)=>e.value=c[j]);note=v?"":"Drag the lines";if(v)S[i]=each(names,e=>e.textContent).join(", ")}
+else if(q.o){let a=v||[];each(box.querySelectorAll("[role]"),(e,j)=>{let p=a.indexOf(j);e.ariaPressed=p>=0;if(q.t=="rank")e.firstChild.textContent=(p<0?"":p+1+". ")+N(q.o[j])});note=q.t=="rank"?"Tap in order"+(q["top"]?", "+"top "+q["top"]:""):q.multi?"Pick any":"";S[i]=each(a,j=>N(q.o[j])).join(q.t=="rank"?" > ":", ")}
+else S[i]=(v||"").trim();
+box.className=v!=null&&(q.t=="slide")?"on":"";box.querySelector("output").textContent=note};
+list.innerHTML=each(Q,q=>{let[lo,hi,st]=range(q),bar=v=>'<input type="range" min="'+lo+'" max="'+hi+'" step="'+st+'" value="'+v+'">',R=q.t=="rank",rich=!R&&q.o&&q.o.some(Array.isArray);
+return"<section><header><span>"+E(q.q)+"</span><output></output></header>"+(q.t=="slide"?'<div class="bar">'+"<i></i>".repeat(40)+bar((lo+hi)/2)+'</div><div class="ends">'+each(q.ends||[],e=>"<small>"+E(e)+"</small>").join("")+"</div>":q.t=="split"?'<div class="bar split">'+"<i></i>".repeat(q.o.length)+bar(0).repeat(q.o.length-1)+'</div><div class="ends">'+"<small></small>".repeat(q.o.length)+"</div>":q.o?'<div class="opts'+(rich?" cards":"")+'">'+each(q.o,o=>'<div role="button" tabindex="0"><span>'+E(N(o))+"</span>"+(rich&&o[1]&&Array.isArray(o)?"<small>"+E(o[1])+"</small>":"")+"</div>").join("")+"</div>":'<input type="'+(q.t=="date"?"date":"text")+'">')+"</section>"}).join("");
+let at=e=>{let box=e.closest("section");return[[...list.children].indexOf(box),box]},
+set=({target:e})=>{let[i,box]=at(e),q=Q[i];if(e.localName!="input")return;let v=e.value;if(q.t=="slide")A[i]=+v;else if(q.t=="split"){let k=[...box.querySelectorAll("input")].indexOf(e);A[i]=each(cut(q,i),(z,j)=>j<k?Math.min(z,+v):j>k?Math.max(z,+v):+v)}else A[i]=v;paint(i)};
+list.oninput=set;
+list.onclick=ev=>{let{target:hit}=ev,e=hit.closest("[role]");if(!e){let[i]=at(hit);if(Q[i]?.t=="slide")set(ev);return}let[i,box]=at(e),q=Q[i],j=[...box.querySelectorAll("[role]")].indexOf(e),v=A[i]||[],many=q.multi||q.t=="rank";A[i]=v.includes(j)?v.filter(z=>z!=j):!many?[j]:v.length>=(q.t=="rank"&&q["top"]||99)?v:[...v,j];paint(i)};
+list.onkeydown=ev=>{let{target:e}=ev;if(e.role=="button"&&(ev.key=="Enter"||ev.key==" ")){ev.preventDefault();e.dispatchEvent(new MouseEvent("click",{bubbles:true}))}};
+each(Q,(q,i)=>{each(list.children[i].querySelectorAll("input"),(e,j)=>e.ariaLabel=q.q+(q.o?": "+N(q.o[j])+" / "+N(q.o[j+1]):""));paint(i)});
+send.onclick=()=>{let m="Answers — "+each(Q,(q,i)=>q.k+": "+(S[i]||"(not set)")).join("; ");list.inert=true;send.disabled=true;send.textContent="Sent";typeof sendPrompt=="function"?sendPrompt(m):root.querySelector("p small").textContent=m}}</script>
